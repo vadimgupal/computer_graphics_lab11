@@ -71,14 +71,14 @@ GLuint LinkProgram(GLuint vert, GLuint frag)
     return prog;
 }
 
-// Вершинный шейдер (один, используемый всеми программами)
+// Р’РµСЂС€РёРЅРЅС‹Р№ С€РµР№РґРµСЂ (РѕРґРёРЅ, РёСЃРїРѕР»СЊР·СѓРµРјС‹Р№ РІСЃРµРјРё РїСЂРѕРіСЂР°РјРјР°РјРё)
 const char* vertexShaderSrc = R"(
     #version 330 core
     layout (location = 0) in vec3 aPos;
-    layout (location = 1) in vec3 aColor; // может не использоваться в некоторых фраг.шейдерах
+    layout (location = 1) in vec3 aColor; // РјРѕР¶РµС‚ РЅРµ РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊСЃСЏ РІ РЅРµРєРѕС‚РѕСЂС‹С… С„СЂР°Рі.С€РµР№РґРµСЂР°С…
 
     out vec3 vColor;
-    uniform vec2 uOffset; // сдвиг фигуры по экрану
+    uniform vec2 uOffset; // СЃРґРІРёРі С„РёРіСѓСЂС‹ РїРѕ СЌРєСЂР°РЅСѓ
 
     void main()
     {
@@ -88,18 +88,18 @@ const char* vertexShaderSrc = R"(
     }
 )";
 
-// Фрагментный шейдер 1: константный цвет, задан в коде шейдера
+// Р¤СЂР°РіРјРµРЅС‚РЅС‹Р№ С€РµР№РґРµСЂ 1: РєРѕРЅСЃС‚Р°РЅС‚РЅС‹Р№ С†РІРµС‚, Р·Р°РґР°РЅ РІ РєРѕРґРµ С€РµР№РґРµСЂР°
 const char* fragConstSrc = R"(
     #version 330 core
     out vec4 FragColor;
     void main()
     {
-        // Поменяй здесь цвет, если нужно (константа в шейдере)
-        FragColor = vec4(0.0, 1.0, 0.0, 1.0); // зелёный
+        // РџРѕРјРµРЅСЏР№ Р·РґРµСЃСЊ С†РІРµС‚, РµСЃР»Рё РЅСѓР¶РЅРѕ (РєРѕРЅСЃС‚Р°РЅС‚Р° РІ С€РµР№РґРµСЂРµ)
+        FragColor = vec4(0.0, 1.0, 0.0, 1.0); // Р·РµР»С‘РЅС‹Р№
     }
 )";
 
-// Фрагментный шейдер 2: цвет через uniform
+// Р¤СЂР°РіРјРµРЅС‚РЅС‹Р№ С€РµР№РґРµСЂ 2: С†РІРµС‚ С‡РµСЂРµР· uniform
 const char* fragUniformSrc = R"(
     #version 330 core
     out vec4 FragColor;
@@ -110,7 +110,7 @@ const char* fragUniformSrc = R"(
     }
 )";
 
-// Фрагментный шейдер 3: градиент — берёт цвет из вершин
+// Р¤СЂР°РіРјРµРЅС‚РЅС‹Р№ С€РµР№РґРµСЂ 3: РіСЂР°РґРёРµРЅС‚ вЂ” Р±РµСЂС‘С‚ С†РІРµС‚ РёР· РІРµСЂС€РёРЅ
 const char* fragVertexColorSrc = R"(
     #version 330 core
     in vec3 vColor;
@@ -121,7 +121,7 @@ const char* fragVertexColorSrc = R"(
     }
 )";
 
-// Утилита: создаёт VAO для массива вершин (position + color interleaved)
+// РЈС‚РёР»РёС‚Р°: СЃРѕР·РґР°С‘С‚ VAO РґР»СЏ РјР°СЃСЃРёРІР° РІРµСЂС€РёРЅ (position + color interleaved)
 struct Mesh {
     GLuint VAO = 0;
     GLuint VBO = 0;
@@ -141,11 +141,11 @@ Mesh CreateMesh(const std::vector<float>& interleavedPosColor, GLenum primitive)
     glBindBuffer(GL_ARRAY_BUFFER, m.VBO);
     glBufferData(GL_ARRAY_BUFFER, interleavedPosColor.size() * sizeof(float), interleavedPosColor.data(), GL_STATIC_DRAW);
 
-    // позиция: location = 0 (3 floats)
+    // РїРѕР·РёС†РёСЏ: location = 0 (3 floats)
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
 
-    // цвет: location = 1 (3 floats)
+    // С†РІРµС‚: location = 1 (3 floats)
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
@@ -159,7 +159,7 @@ int main()
 {
     sf::Window window(
         sf::VideoMode({ 1000u, 800u }),
-        "OpenGL: quad, fan, pentagon — const/uniform/vertex colors",
+        "OpenGL: quad, fan, pentagon вЂ” const/uniform/vertex colors",
         sf::Style::Default
     );
     window.setFramerateLimit(60);
@@ -177,7 +177,7 @@ int main()
     std::cout << "OpenGL version: " << glGetString(GL_VERSION) << "\n";
     std::cout << "GLSL version: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << "\n";
 
-    // Компилируем шейдеры и программы
+    // РљРѕРјРїРёР»РёСЂСѓРµРј С€РµР№РґРµСЂС‹ Рё РїСЂРѕРіСЂР°РјРјС‹
     GLuint vert = CompileShader(GL_VERTEX_SHADER, vertexShaderSrc);
 
     GLuint fragConst = CompileShader(GL_FRAGMENT_SHADER, fragConstSrc);
@@ -189,43 +189,43 @@ int main()
     GLuint fragVertexColor = CompileShader(GL_FRAGMENT_SHADER, fragVertexColorSrc);
     GLuint progVertexColor = LinkProgram(vert, fragVertexColor);
 
-    // стираем шейдеры после линковки
+    // СЃС‚РёСЂР°РµРј С€РµР№РґРµСЂС‹ РїРѕСЃР»Рµ Р»РёРЅРєРѕРІРєРё
     glDeleteShader(vert);
     glDeleteShader(fragConst);
     glDeleteShader(fragUniform);
     glDeleteShader(fragVertexColor);
 
-    // Создаём данные вершин (position + color interleaved)
-    // 1) Четырёхугольник: два треугольника (6 вершин)
-    //    центр фигуры в начале (0,0) — будем смещать uOffset-ом при рисовании
+    // РЎРѕР·РґР°С‘Рј РґР°РЅРЅС‹Рµ РІРµСЂС€РёРЅ (position + color interleaved)
+    // 1) Р§РµС‚С‹СЂС‘С…СѓРіРѕР»СЊРЅРёРє: РґРІР° С‚СЂРµСѓРіРѕР»СЊРЅРёРєР° (6 РІРµСЂС€РёРЅ)
+    //    С†РµРЅС‚СЂ С„РёРіСѓСЂС‹ РІ РЅР°С‡Р°Р»Рµ (0,0) вЂ” Р±СѓРґРµРј СЃРјРµС‰Р°С‚СЊ uOffset-РѕРј РїСЂРё СЂРёСЃРѕРІР°РЅРёРё
     std::vector<float> quad = {
         // x, y, z,    r, g, b
-        -0.3f, -0.3f, 0.0f,  1.0f, 0.0f, 0.0f, // левый нижний (красный)
-         0.3f, -0.3f, 0.0f,  0.0f, 1.0f, 0.0f, // правый нижний (зелёный)
-         0.3f,  0.3f, 0.0f,  0.0f, 0.0f, 1.0f, // правый верхний (синий)
+        -0.3f, -0.3f, 0.0f,  1.0f, 0.0f, 0.0f, // Р»РµРІС‹Р№ РЅРёР¶РЅРёР№ (РєСЂР°СЃРЅС‹Р№)
+         0.3f, -0.3f, 0.0f,  0.0f, 1.0f, 0.0f, // РїСЂР°РІС‹Р№ РЅРёР¶РЅРёР№ (Р·РµР»С‘РЅС‹Р№)
+         0.3f,  0.3f, 0.0f,  0.0f, 0.0f, 1.0f, // РїСЂР°РІС‹Р№ РІРµСЂС…РЅРёР№ (СЃРёРЅРёР№)
 
-        -0.3f, -0.3f, 0.0f,  1.0f, 0.0f, 0.0f, // левый нижний
-         0.3f,  0.3f, 0.0f,  0.0f, 0.0f, 1.0f, // правый верхний
-        -0.3f,  0.3f, 0.0f,  1.0f, 1.0f, 0.0f  // левый верхний (жёлтый)
+        -0.3f, -0.3f, 0.0f,  1.0f, 0.0f, 0.0f, // Р»РµРІС‹Р№ РЅРёР¶РЅРёР№
+         0.3f,  0.3f, 0.0f,  0.0f, 0.0f, 1.0f, // РїСЂР°РІС‹Р№ РІРµСЂС…РЅРёР№
+        -0.3f,  0.3f, 0.0f,  1.0f, 1.0f, 0.0f  // Р»РµРІС‹Р№ РІРµСЂС…РЅРёР№ (Р¶С‘Р»С‚С‹Р№)
     };
 
-    // 2) Веер: triangle fan (центр + несколько вершин дугой)
-    //    центр (0,0)
-    const int fanSegments = 8; // количество "лопастей" — можно менять
+    // 2) Р’РµРµСЂ: triangle fan (С†РµРЅС‚СЂ + РЅРµСЃРєРѕР»СЊРєРѕ РІРµСЂС€РёРЅ РґСѓРіРѕР№)
+    //    С†РµРЅС‚СЂ (0,0)
+    const int fanSegments = 8; // РєРѕР»РёС‡РµСЃС‚РІРѕ "Р»РѕРїР°СЃС‚РµР№" вЂ” РјРѕР¶РЅРѕ РјРµРЅСЏС‚СЊ
     std::vector<float> fan;
-    // центр
+    // С†РµРЅС‚СЂ
     fan.push_back(0.0f); fan.push_back(0.0f); fan.push_back(0.0f);
-    fan.push_back(1.0f); fan.push_back(1.0f); fan.push_back(1.0f); // белый центр
+    fan.push_back(1.0f); fan.push_back(1.0f); fan.push_back(1.0f); // Р±РµР»С‹Р№ С†РµРЅС‚СЂ
     float radius = 0.4f;
     float startAngle = -M_PI / 4.0f;
-    float sweep = M_PI / 2.5f; // ширина веера
+    float sweep = M_PI / 2.5f; // С€РёСЂРёРЅР° РІРµРµСЂР°
     for (int i = 0; i <= fanSegments; ++i)
     {
         float t = (float)i / (float)fanSegments;
         float ang = startAngle + t * sweep;
         float x = cosf(ang) * radius;
         float y = sinf(ang) * radius;
-        // цвет для градиента по окружности
+        // С†РІРµС‚ РґР»СЏ РіСЂР°РґРёРµРЅС‚Р° РїРѕ РѕРєСЂСѓР¶РЅРѕСЃС‚Рё
         float cr = (sinf(ang) + 1.0f) * 0.5f;
         float cg = (cosf(ang) + 1.0f) * 0.5f;
         float cb = 1.0f - cr * 0.5f;
@@ -233,14 +233,14 @@ int main()
         fan.push_back(cr); fan.push_back(cg); fan.push_back(cb);
     }
 
-    // 3) Правильный пятиугольник: используем triangle fan (центр + 5 вершин)
+    // 3) РџСЂР°РІРёР»СЊРЅС‹Р№ РїСЏС‚РёСѓРіРѕР»СЊРЅРёРє: РёСЃРїРѕР»СЊР·СѓРµРј triangle fan (С†РµРЅС‚СЂ + 5 РІРµСЂС€РёРЅ)
     std::vector<float> pent;
-    // центр
+    // С†РµРЅС‚СЂ
     pent.push_back(0.0f); pent.push_back(0.0f); pent.push_back(0.0f);
     pent.push_back(1.0f); pent.push_back(1.0f); pent.push_back(1.0f);
     const int pSides = 5;
     float pRadius = 0.35f;
-    for (int i = 0; i <= pSides; ++i) // <= чтобы замкнуть
+    for (int i = 0; i <= pSides; ++i) // <= С‡С‚РѕР±С‹ Р·Р°РјРєРЅСѓС‚СЊ
     {
         float ang = (float)i / (float)pSides * 2.0f * M_PI;
         float x = cosf(ang) * pRadius;
@@ -252,24 +252,24 @@ int main()
         pent.push_back(cr); pent.push_back(cg); pent.push_back(cb);
     }
 
-    // Создаём mesh-ы
+    // РЎРѕР·РґР°С‘Рј mesh-С‹
     Mesh meshQuad = CreateMesh(quad, GL_TRIANGLES); // glDrawArrays(GL_TRIANGLES, 0, 6)
     Mesh meshFan = CreateMesh(fan, GL_TRIANGLE_FAN); // glDrawArrays(GL_TRIANGLE_FAN, 0, fanCount)
     Mesh meshPent = CreateMesh(pent, GL_TRIANGLE_FAN); // glDrawArrays(GL_TRIANGLE_FAN, 0, pentCount)
 
     CheckOpenGLError("setup");
 
-    // Находим uniform-переменные
+    // РќР°С…РѕРґРёРј uniform-РїРµСЂРµРјРµРЅРЅС‹Рµ
     GLint uniOffsetConst = glGetUniformLocation(progConst, "uOffset");
     GLint uniOffsetUniform = glGetUniformLocation(progUniform, "uOffset");
     GLint uniOffsetVertex = glGetUniformLocation(progVertexColor, "uOffset");
 
-    GLint uniColor = glGetUniformLocation(progUniform, "uColor"); // для программы с uniform
+    GLint uniColor = glGetUniformLocation(progUniform, "uColor"); // РґР»СЏ РїСЂРѕРіСЂР°РјРјС‹ СЃ uniform
 
-    // Основной цикл
+    // РћСЃРЅРѕРІРЅРѕР№ С†РёРєР»
     while (window.isOpen())
     {
-        // события
+        // СЃРѕР±С‹С‚РёСЏ
         while (const std::optional<sf::Event> event = window.pollEvent())
         {
             if (event->is<sf::Event::Closed>())
@@ -282,30 +282,30 @@ int main()
         glClearColor(0.f, 0.f, 0.f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        // Рисуем 3 колонки: x = -0.65 (константа), 0.0 (uniform), +0.65 (вершинные цвета)
+        // Р РёСЃСѓРµРј 3 РєРѕР»РѕРЅРєРё: x = -0.65 (РєРѕРЅСЃС‚Р°РЅС‚Р°), 0.0 (uniform), +0.65 (РІРµСЂС€РёРЅРЅС‹Рµ С†РІРµС‚Р°)
         const float offsetsX[3] = { -0.65f, 0.0f, 0.65f };
 
-        // --- Четырёхугольник ---
-        // 1) константой (в шейдере)
+        // --- Р§РµС‚С‹СЂС‘С…СѓРіРѕР»СЊРЅРёРє ---
+        // 1) РєРѕРЅСЃС‚Р°РЅС‚РѕР№ (РІ С€РµР№РґРµСЂРµ)
         glUseProgram(progConst);
         if (uniOffsetConst >= 0) glUniform2f(uniOffsetConst, offsetsX[0], 0.5f);
         glBindVertexArray(meshQuad.VAO);
-        // ВАЖНО: здесь демонстрация изменения параметра glDrawArrays:
-        // для квадрата мы используем GL_TRIANGLES и 6 вершин:
-        glDrawArrays(meshQuad.primitive, 0, meshQuad.vertexCount); // <<< ЗДЕСЬ: GL_TRIANGLES, count = 6
+        // Р’РђР–РќРћ: Р·РґРµСЃСЊ РґРµРјРѕРЅСЃС‚СЂР°С†РёСЏ РёР·РјРµРЅРµРЅРёСЏ РїР°СЂР°РјРµС‚СЂР° glDrawArrays:
+        // РґР»СЏ РєРІР°РґСЂР°С‚Р° РјС‹ РёСЃРїРѕР»СЊР·СѓРµРј GL_TRIANGLES Рё 6 РІРµСЂС€РёРЅ:
+        glDrawArrays(meshQuad.primitive, 0, meshQuad.vertexCount); // <<< Р—Р”Р•РЎР¬: GL_TRIANGLES, count = 6
         glBindVertexArray(0);
         glUseProgram(0);
 
-        // 2) uniform (цвет передан из программы)
+        // 2) uniform (С†РІРµС‚ РїРµСЂРµРґР°РЅ РёР· РїСЂРѕРіСЂР°РјРјС‹)
         glUseProgram(progUniform);
         if (uniOffsetUniform >= 0) glUniform2f(uniOffsetUniform, offsetsX[1], 0.5f);
-        if (uniColor >= 0) glUniform4f(uniColor, 0.0f, 0.7f, 0.7f, 1.0f); // пример цвета через uniform
+        if (uniColor >= 0) glUniform4f(uniColor, 0.0f, 0.7f, 0.7f, 1.0f); // РїСЂРёРјРµСЂ С†РІРµС‚Р° С‡РµСЂРµР· uniform
         glBindVertexArray(meshQuad.VAO);
         glDrawArrays(meshQuad.primitive, 0, meshQuad.vertexCount); // GL_TRIANGLES, 6
         glBindVertexArray(0);
         glUseProgram(0);
 
-        // 3) градиент (цвет с вершин)
+        // 3) РіСЂР°РґРёРµРЅС‚ (С†РІРµС‚ СЃ РІРµСЂС€РёРЅ)
         glUseProgram(progVertexColor);
         if (uniOffsetVertex >= 0) glUniform2f(uniOffsetVertex, offsetsX[2], 0.5f);
         glBindVertexArray(meshQuad.VAO);
@@ -313,8 +313,8 @@ int main()
         glBindVertexArray(0);
         glUseProgram(0);
 
-        // --- Веер (triangle fan) ---
-        // NOTE: здесь используем GL_TRIANGLE_FAN и количество вершин = meshFan.vertexCount
+        // --- Р’РµРµСЂ (triangle fan) ---
+        // NOTE: Р·РґРµСЃСЊ РёСЃРїРѕР»СЊР·СѓРµРј GL_TRIANGLE_FAN Рё РєРѕР»РёС‡РµСЃС‚РІРѕ РІРµСЂС€РёРЅ = meshFan.vertexCount
         // 1) const
         glUseProgram(progConst);
         if (uniOffsetConst >= 0) glUniform2f(uniOffsetConst, offsetsX[0], 0.0f);
@@ -326,7 +326,7 @@ int main()
         // 2) uniform
         glUseProgram(progUniform);
         if (uniOffsetUniform >= 0) glUniform2f(uniOffsetUniform, offsetsX[1], 0.0f);
-        if (uniColor >= 0) glUniform4f(uniColor, 1.0f, 0.5f, 0.0f, 1.0f); // оранжевый
+        if (uniColor >= 0) glUniform4f(uniColor, 1.0f, 0.5f, 0.0f, 1.0f); // РѕСЂР°РЅР¶РµРІС‹Р№
         glBindVertexArray(meshFan.VAO);
         glDrawArrays(meshFan.primitive, 0, meshFan.vertexCount);
         glBindVertexArray(0);
@@ -340,7 +340,7 @@ int main()
         glBindVertexArray(0);
         glUseProgram(0);
 
-        // --- Пятиугольник (triangle fan) ---
+        // --- РџСЏС‚РёСѓРіРѕР»СЊРЅРёРє (triangle fan) ---
         // 1) const
         glUseProgram(progConst);
         if (uniOffsetConst >= 0) glUniform2f(uniOffsetConst, offsetsX[0], -0.5f);
@@ -352,7 +352,7 @@ int main()
         // 2) uniform
         glUseProgram(progUniform);
         if (uniOffsetUniform >= 0) glUniform2f(uniOffsetUniform, offsetsX[1], -0.5f);
-        if (uniColor >= 0) glUniform4f(uniColor, 0.2f, 0.4f, 1.0f, 1.0f); // синий-ish
+        if (uniColor >= 0) glUniform4f(uniColor, 0.2f, 0.4f, 1.0f, 1.0f); // СЃРёРЅРёР№-ish
         glBindVertexArray(meshPent.VAO);
         glDrawArrays(meshPent.primitive, 0, meshPent.vertexCount);
         glBindVertexArray(0);
@@ -371,7 +371,7 @@ int main()
         window.display();
     }
 
-    // Очистка
+    // РћС‡РёСЃС‚РєР°
     glDeleteBuffers(1, &meshQuad.VBO);
     glDeleteVertexArrays(1, &meshQuad.VAO);
     glDeleteBuffers(1, &meshFan.VBO);
